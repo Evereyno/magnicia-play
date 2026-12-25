@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<!--
+Magnicia web page and loading screen (used by the "Web" export preset).
+
+This game uses Godot Engine, available under the following license:
+Copyright (c) 2014-present Godot Engine contributors. Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur.
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+-->
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<title>Magnicia</title>
+		<style>
+html, body, #canvas {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+body {
+	color: white;
+	background-color: #0b0a12;
+	overflow: hidden;
+	touch-action: none;
+}
+
+#canvas {
+	display: block;
+}
+
+#canvas:focus {
+	outline: none;
+}
+
+#status {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	visibility: hidden;
+	background: radial-gradient(ellipse 70% 60% at 50% 42%, #2b2030 0%, #15121f 55%, #0b0a12 100%);
+	font-family: Georgia, 'Times New Roman', serif;
+	text-align: center;
+	user-select: none;
+}
+
+#status.done {
+	opacity: 0;
+	transition: opacity 0.35s;
+	pointer-events: none;
+}
+
+#logo {
+	width: min(70vw, 620px);
+	filter: drop-shadow(0 0 26px rgba(224, 160, 70, 0.35));
+}
+
+#tagline {
+	margin: 1.1rem 0 2.6rem;
+	color: #a9a3b8;
+	font-size: clamp(0.85rem, 1.6vw, 1.1rem);
+	letter-spacing: 0.08em;
+}
+
+#bar {
+	width: min(60vw, 420px);
+	height: 10px;
+	padding: 2px;
+	border: 1px solid #8a6330;
+	background: #09080f;
+	box-shadow: 0 0 18px rgba(224, 160, 70, 0.18);
+}
+
+#bar-fill {
+	width: 0;
+	height: 100%;
+	background: linear-gradient(#ffe2a0, #d79a3c 55%, #96621f);
+}
+
+#bar.busy #bar-fill {
+	width: 100%;
+	animation: busy 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes busy {
+	from { opacity: 0.45; }
+	to { opacity: 1; }
+}
+
+#status-text {
+	margin-top: 0.9rem;
+	color: #d9b878;
+	font-size: 0.95rem;
+	letter-spacing: 0.05em;
+}
+
+#status-notice {
+	display: none;
+	max-width: 32rem;
+	margin: 0 2rem;
+	padding: 1rem 1.4rem;
+	border: 1px solid #8f3333;
+	background: #1f1218;
+	color: #eadfd4;
+	line-height: 1.45;
+}
+
+/* Phones: shown before anything big is downloaded. */
+#phone {
+	position: absolute;
+	inset: 0;
+	box-sizing: border-box;
+	padding: 1.4rem 1.2rem 2rem;
+	overflow-y: auto;
+	touch-action: pan-y;
+	background: radial-gradient(ellipse 90% 50% at 50% 25%, #2b2030 0%, #15121f 60%, #0b0a12 100%);
+	font-family: Georgia, 'Times New Roman', serif;
+	text-align: center;
+}
+
+#phone[hidden] {
+	display: none;
+}
+
+#phone > div {
+	max-width: 26rem;
+	margin: 0 auto;
+}
+
+#phone svg {
+	width: 82%;
+	filter: drop-shadow(0 0 18px rgba(224, 160, 70, 0.35));
+}
+
+#phone video {
+	display: block;
+	width: min(100%, 44vh);
+	aspect-ratio: 1;
+	margin: 0.9rem auto 1.1rem;
+	object-fit: cover;
+	border: 1px solid #8a6330;
+	box-shadow: 0 0 22px rgba(224, 160, 70, 0.2);
+}
+
+#phone h1 {
+	margin: 0 0 0.4rem;
+	color: #f0cf8c;
+	font-size: 1.45rem;
+	font-weight: normal;
+}
+
+#phone p {
+	margin: 0 0 1.1rem;
+	color: #c9c3d4;
+	font-size: 1rem;
+	line-height: 1.45;
+}
+
+#phone button {
+	display: block;
+	width: 100%;
+	min-height: 3.2rem;
+	margin: 0 0 0.7rem;
+	border: 1px solid #b98a42;
+	border-radius: 3px;
+	background: linear-gradient(#8a2f33, #5c1a20);
+	color: #fff3dc;
+	font: 1.1rem Georgia, 'Times New Roman', serif;
+	letter-spacing: 0.03em;
+}
+
+#phone button[hidden] {
+	display: none;
+}
+
+#phone button.second {
+	background: linear-gradient(#3b3847, #23212d);
+}
+
+#phone button.plain {
+	min-height: 2.8rem;
+	margin: 0;
+	border: 0;
+	background: none;
+	color: #a9a3b8;
+	font-size: 1rem;
+	text-decoration: underline;
+}
+
+#phone-link {
+	margin: 0 0 0.6rem;
+	color: #d9b878;
+	font: 0.85rem/1.4 ui-monospace, Consolas, monospace;
+	overflow-wrap: anywhere;
+	user-select: all;
+	-webkit-user-select: all;
+}
+		</style>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+<script>/* The engine asks the graphics driver "is the scissor test on?" at the end of every frame, and the browser then waits until the graphics card has finished everything. Remembering the answer avoids that wait (4-8 ms per frame on integrated graphics). */(function(){var C=window.WebGL2RenderingContext;if(!C)return;var P=C.prototype,S=3089,e=P.enable,d=P.disable,g=P.getParameter;P.enable=function(c){if(c===S)this.__scissor=true;e.call(this,c)};P.disable=function(c){if(c===S)this.__scissor=false;d.call(this,c)};P.getParameter=function(n){return n===S?!!this.__scissor:g.call(this,n)}})();</script>
+	</head>
+	<body>
+		<canvas id="canvas">
+			Your browser does not support the canvas tag.
+		</canvas>
+
+		<noscript>
+			Your browser does not support JavaScript.
+		</noscript>
+
+		<div id="status">
+			<svg id="logo" viewBox="0 -20 5745 740" role="img" aria-label="Magnicia"><defs><linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9ad"/><stop offset=".5" stop-color="#e0ac4e"/><stop offset="1" stop-color="#9a6826"/></linearGradient></defs><path id="logo-path" fill="url(#gold)" d="M767 -14 775 81 493 610Q493 610 484 628Q475 645 466 670Q457 695 456 718H446L415 639ZM110 627V700H-1V690Q0 690 7 690Q15 690 15 690Q42 690 63 674Q84 657 88 627ZM149 643Q149 644 149 645Q149 646 149 648Q149 664 160 678Q172 691 188 691H203V700H142V643ZM168 -14H178L208 73L143 700H79ZM178 -14 492 552 446 718 154 181ZM776 -14 868 700H735L683 192L767 -14ZM837 627H859Q864 657 884 674Q905 690 932 690Q932 690 939 690Q947 690 948 690V700H837ZM729 643H736V700H675V691H690Q707 691 718 678Q729 664 729 648Q729 646 729 645Q729 644 729 643ZM1327 -18 1643 694H1495L1280 142ZM1112 627Q1104 647 1109 661Q1114 675 1126 682Q1138 690 1150 690H1159V700H949V690Q949 690 953 690Q958 690 958 690Q981 690 1005 676Q1030 661 1046 627ZM1327 -18 1332 87 1083 697H1015L1273 104Q1275 100 1281 85Q1288 69 1296 49Q1305 29 1311 11Q1317 -8 1318 -18ZM1444 450V488H1143V450ZM1469 627H1613Q1629 661 1653 676Q1678 690 1701 690Q1701 690 1705 690Q1709 690 1709 690V700H1422V690H1431Q1450 690 1465 674Q1480 657 1469 627ZM2450 420V585Q2427 615 2382 645Q2338 675 2275 694Q2212 714 2132 714Q2022 713 1938 669Q1854 624 1808 542Q1761 461 1761 349Q1761 239 1807 157Q1853 75 1938 31Q2023 -14 2136 -14Q2191 -14 2241 -6Q2290 2 2332 15Q2373 29 2402 45L2410 206H2401Q2383 141 2348 102Q2312 62 2263 43Q2214 24 2157 24Q2074 24 2016 64Q1957 105 1926 178Q1895 252 1895 353Q1895 451 1924 523Q1954 596 2009 636Q2065 675 2141 676Q2181 676 2217 665Q2253 654 2283 632Q2312 611 2329 581L2330 420Q2330 375 2279 375H2263V365H2515V375H2500Q2448 375 2450 420ZM2674 -15 3293 597 3304 714 2685 103ZM2678 629V700H2595V690Q2595 690 2604 690Q2613 690 2614 690Q2639 690 2657 672Q2675 654 2675 629ZM2786 629Q2786 654 2804 672Q2822 690 2847 690Q2848 690 2857 690Q2866 690 2866 690V700H2783V629ZM2674 -15 2785 106 2786 700H2675V110Q2675 56 2670 20Q2664 -15 2664 -15ZM3302 0V586Q3302 622 3305 651Q3308 680 3310 697Q3313 714 3313 714H3304L3193 589V0ZM3382 0V10Q3382 10 3373 10Q3364 10 3364 10Q3339 10 3321 28Q3303 45 3302 71H3299V0ZM3112 0H3195V71H3193Q3192 45 3174 28Q3157 10 3131 10Q3131 10 3122 10Q3113 10 3112 10ZM3689 0V700H3567V0ZM3570 627V700H3490V690Q3490 690 3496 690Q3503 690 3503 690Q3529 690 3547 672Q3566 653 3567 627ZM3570 73H3567Q3566 47 3547 28Q3529 10 3503 10Q3503 10 3496 10Q3490 10 3490 10V0H3570ZM3686 627H3689Q3690 653 3708 672Q3727 690 3753 690Q3753 690 3759 690Q3765 690 3766 690V700H3686ZM3686 73V0H3766V10Q3765 10 3759 10Q3753 10 3753 10Q3727 10 3708 28Q3690 47 3689 73ZM4555 408 4557 575Q4534 614 4496 645Q4458 677 4404 695Q4349 714 4276 714Q4160 713 4072 669Q3984 625 3935 544Q3887 462 3887 349Q3887 238 3935 156Q3983 75 4071 30Q4159 -14 4280 -14Q4358 -14 4420 3Q4482 21 4525 45L4533 206H4524Q4499 111 4435 68Q4372 24 4287 24Q4205 24 4145 64Q4086 103 4053 176Q4021 248 4021 347Q4021 446 4052 520Q4084 593 4141 633Q4199 674 4276 676Q4351 676 4407 650Q4462 625 4498 566Q4533 507 4547 408ZM4882 0V700H4760V0ZM4763 627V700H4683V690Q4683 690 4689 690Q4696 690 4696 690Q4722 690 4740 672Q4759 653 4760 627ZM4763 73H4760Q4759 47 4740 28Q4722 10 4696 10Q4696 10 4689 10Q4683 10 4683 10V0H4763ZM4879 627H4882Q4883 653 4901 672Q4920 690 4946 690Q4946 690 4952 690Q4958 690 4959 690V700H4879ZM4879 73V0H4959V10Q4958 10 4952 10Q4946 10 4946 10Q4920 10 4901 28Q4883 47 4882 73ZM5386 -18 5702 694H5554L5339 142ZM5171 627Q5163 647 5168 661Q5173 675 5185 682Q5197 690 5209 690H5218V700H5008V690Q5008 690 5012 690Q5017 690 5017 690Q5040 690 5064 676Q5089 661 5105 627ZM5386 -18 5391 87 5142 697H5074L5332 104Q5334 100 5340 85Q5347 69 5355 49Q5364 29 5370 11Q5376 -8 5377 -18ZM5503 450V488H5202V450ZM5528 627H5672Q5688 661 5712 676Q5737 690 5760 690Q5760 690 5764 690Q5768 690 5768 690V700H5481V690H5490Q5509 690 5524 674Q5539 657 5528 627Z"/></svg>
+			<div id="tagline">Survive the crypt. Claim its gold.</div>
+			<div id="bar"><div id="bar-fill"></div></div>
+			<div id="status-text" role="status">Loading</div>
+			<div id="status-notice" role="alert"></div>
+		</div>
+
+		<div id="phone" hidden>
+			<div>
+				<svg viewBox="0 -20 5745 740" role="img" aria-label="Magnicia"><use href="#logo-path"/></svg>
+				<video muted loop playsinline preload="none" aria-label="Gameplay"></video>
+				<h1>Magnicia is a PC game</h1>
+				<p>It needs a keyboard and a bigger screen. Send yourself the link and play free in your browser, no install.</p>
+				<button id="phone-share" type="button" hidden>Send to my PC</button>
+				<button id="phone-copy" type="button">Copy link</button>
+				<div id="phone-link"></div>
+				<button id="phone-try" type="button" class="plain">Try anyway</button>
+			</div>
+		</div>
+
+		<script>
+/* Anonymous visit counter (GoatCounter: no cookies, no visitor ID). Written here instead of loading
+   a script from another site, because this page also holds the player's sign-in session.
+   Sends only: "/" or an event name, where the visitor came from, and the screen width.
+   Never the page address: after Google sign-in it carries the session.
+   ?stats=off turns it off for this browser, ?stats=on turns it back on. */
+window.magniciaStats = (function () {
+	const ENDPOINT = 'https://magnicia.goatcounter.com/count';
+	const LIVE_HOST = 'evereyno.github.io';
+	const params = new URLSearchParams(location.search);
+	const signedIn = /(^#|&)access_token=/.test(location.hash);
+	let off = false;
+	try {
+		if (params.get('stats') === 'off') {
+			localStorage.setItem('magnicia_stats', 'off');
+		} else if (params.get('stats') === 'on') {
+			localStorage.removeItem('magnicia_stats');
+		}
+		off = localStorage.getItem('magnicia_stats') === 'off';
+	} catch (e) { /* storage is blocked: count as usual */ }
+	off = off || location.hostname !== LIVE_HOST;
+
+	function source() {
+		const tag = params.get('ref') || params.get('utm_source') || '';
+		if (/^[A-Za-z0-9_.-]{1,40}$/.test(tag)) {
+			return tag;
+		}
+		try {
+			const from = new URL(document.referrer);
+			return from.hostname === location.hostname ? '' : from.origin + from.pathname;
+		} catch (e) {
+			return '';
+		}
+	}
+
+	function send(path, isEvent) {
+		if (off) {
+			return;
+		}
+		try {
+			const q = new URLSearchParams({ p: path, rnd: Math.random().toString(36).slice(2, 8) });
+			if (screen.width > 0) {
+				q.set('s', String(screen.width));
+			}
+			if (isEvent) {
+				q.set('e', 'true');
+			} else {
+				q.set('t', 'Magnicia');
+				q.set('r', source());
+			}
+			if (navigator.webdriver) {
+				q.set('b', '153');
+			}
+			navigator.sendBeacon(ENDPOINT + '?' + q);
+		} catch (e) { /* counting must never break the game */ }
+	}
+
+	// Coming back from Google's sign-in page is not a new visit.
+	if (signedIn) {
+		send('signed-in', true);
+	} else {
+		send('/', false);
+	}
+
+	// How long people stay: minutes with the page actually on screen.
+	let minutes = 0;
+	setInterval(() => {
+		if (document.visibilityState === 'visible') {
+			minutes += 1;
+			if ([1, 5, 15, 30].includes(minutes)) {
+				send('stayed-' + minutes + 'min', true);
+			}
+		}
+	}, 60000);
+
+	return { signedIn, event: (name) => send(String(name).replace(/[^a-z0-9-]/g, ''), true) };
+}());
+		</script>
+		<script src="index.js"></script>
+		<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":56074284,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_THREADS_ENABLED = false;
+const engine = new Engine(GODOT_CONFIG);
+
+(function () {
+	const statusOverlay = document.getElementById('status');
+	const bar = document.getElementById('bar');
+	const barFill = document.getElementById('bar-fill');
+	const statusText = document.getElementById('status-text');
+	const statusNotice = document.getElementById('status-notice');
+
+	let initializing = true;
+	let statusMode = '';
+
+	function setStatusMode(mode) {
+		if (statusMode === mode || !initializing) {
+			return;
+		}
+		if (mode === 'hidden') {
+			statusOverlay.classList.add('done');
+			setTimeout(() => statusOverlay.remove(), 400);
+			initializing = false;
+			return;
+		}
+		statusOverlay.style.visibility = 'visible';
+		bar.style.display = mode === 'progress' ? 'block' : 'none';
+		statusText.style.display = mode === 'progress' ? 'block' : 'none';
+		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
+		statusMode = mode;
+	}
+
+	function setStatusNotice(text) {
+		while (statusNotice.lastChild) {
+			statusNotice.removeChild(statusNotice.lastChild);
+		}
+		const lines = text.split('\n');
+		lines.forEach((line) => {
+			statusNotice.appendChild(document.createTextNode(line));
+			statusNotice.appendChild(document.createElement('br'));
+		});
+	}
+
+	function displayFailureNotice(err) {
+		window.magniciaStats.event('load-failed');
+		console.error(err);
+		if (err instanceof Error) {
+			setStatusNotice(err.message);
+		} else if (typeof err === 'string') {
+			setStatusNotice(err);
+		} else {
+			setStatusNotice('An unknown error occurred.');
+		}
+		setStatusMode('notice');
+		initializing = false;
+	}
+
+	// Phones and tablets have no keyboard, and the game is a big download: ask first.
+	const PC_LINK = 'https://evereyno.github.io/magnicia-play/?ref=phone';
+	const phone = document.getElementById('phone');
+
+	function wantsPhonePage() {
+		let tried = false;
+		try {
+			tried = sessionStorage.getItem('magnicia_try') === '1';
+		} catch (e) { /* storage is blocked: ask again */ }
+		return window.matchMedia('(pointer: coarse)').matches && !tried && !window.magniciaStats.signedIn;
+	}
+
+	function showPhonePage() {
+		const stats = window.magniciaStats;
+		const video = phone.querySelector('video');
+		const share = document.getElementById('phone-share');
+		const copy = document.getElementById('phone-copy');
+		const link = document.getElementById('phone-link');
+		link.textContent = PC_LINK;
+		phone.hidden = false;
+		stats.event('phone-page');
+		video.poster = 'gameplay.jpg';
+		video.src = 'gameplay.mp4';
+		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+			video.controls = true;
+		} else {
+			video.play().catch(() => { video.controls = true; });
+		}
+
+		if (navigator.share) {
+			share.hidden = false;
+			copy.className = 'second';
+			share.addEventListener('click', () => {
+				navigator.share({ title: 'Magnicia', text: 'Magnicia: play free on PC', url: PC_LINK })
+					.then(() => stats.event('phone-share'), () => { /* closed without sending */ });
+			});
+		}
+		copy.addEventListener('click', async () => {
+			let copied = false;
+			try {
+				await navigator.clipboard.writeText(PC_LINK);
+				copied = true;
+			} catch (e) {
+				// Some in-app browsers block the clipboard: select the link and try the old way.
+				window.getSelection().selectAllChildren(link);
+				copied = document.execCommand('copy');
+			}
+			copy.textContent = copied ? 'Copied! Open it on your PC' : 'Hold the link below to copy it';
+			if (copied) {
+				stats.event('phone-copy');
+			}
+		});
+		document.getElementById('phone-try').addEventListener('click', () => {
+			stats.event('phone-try');
+			try {
+				sessionStorage.setItem('magnicia_try', '1');
+			} catch (e) { /* it only saves asking again */ }
+			phone.remove();
+			startGame();
+		});
+	}
+
+	if (wantsPhonePage()) {
+		showPhonePage();
+	} else {
+		phone.remove();
+		startGame();
+	}
+
+	function startGame() {
+		const missing = Engine.getMissingFeatures({
+			threads: GODOT_THREADS_ENABLED,
+		});
+
+		if (missing.length !== 0) {
+			if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
+				let serviceWorkerRegistrationPromise;
+				try {
+					serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
+				} catch (err) {
+					serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
+				}
+				// There's a chance that installing the service worker would fix the issue
+				Promise.race([
+					serviceWorkerRegistrationPromise.then((registration) => {
+						if (registration != null) {
+							return Promise.reject(new Error('Service worker already exists.'));
+						}
+						return registration;
+					}).then(() => engine.installServiceWorker()),
+					// For some reason, `getRegistration()` can stall
+					new Promise((resolve) => {
+						setTimeout(() => resolve(), 2000);
+					}),
+				]).then(() => {
+					// Reload if there was no error.
+					window.location.reload();
+				}).catch((err) => {
+					console.error('Error while registering service worker:', err);
+				});
+			} else {
+				// Display the message as usual
+				const missingMsg = 'Error\nYour browser is missing features that Magnicia needs:\n';
+				displayFailureNotice(missingMsg + missing.join('\n'));
+			}
+		} else {
+			setStatusMode('progress');
+			engine.startGame({
+				'onProgress': function (current, total) {
+					// Once everything is downloaded the browser still has to prepare the game.
+					const busy = !(total > 0) || current >= total;
+					const percent = total > 0 ? Math.min(100, Math.floor(current / total * 100)) : 0;
+					bar.classList.toggle('busy', busy);
+					barFill.style.width = busy ? '' : percent + '%';
+					statusText.textContent = busy ? 'Opening the crypt...' : 'Loading ' + percent + '%';
+				},
+			}).then(() => {
+				setStatusMode('hidden');
+				window.magniciaStats.event('game-loaded');
+			}, displayFailureNotice);
+		}
+	}
+}());
+		</script>
+	</body>
+</html>
+
+
